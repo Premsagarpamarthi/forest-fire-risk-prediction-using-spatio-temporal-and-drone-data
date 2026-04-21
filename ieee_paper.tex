@@ -1,0 +1,247 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{A Dual-Module Framework for Satellite-Based Wildfire Risk Prediction and Drone-Based Fire Detection}
+
+\author{\IEEEauthorblockN{Prem Sagar Pamarthi}
+\IEEEauthorblockA{\textit{Department of Computing Technologies} \\
+\textit{SRM Institute of Science and Technology}\\
+Chennai, India \\
+premsagarpamarthi07@gmail.com}
+\and
+\IEEEauthorblockN{Sanjay Kommula}
+\IEEEauthorblockA{\textit{Department of Computing Technologies} \\
+\textit{SRM Institute of Science and Technology}\\
+Chennai, India \\
+sk8839@srmist.edu.in}
+\and
+\IEEEauthorblockN{Ms. Lopamudra Mazumder}
+\IEEEauthorblockA{\textit{Assistant Professor} \\
+\textit{Department of Computing Technologies} \\
+\textit{SRM Institute of Science and Technology}\\
+Chennai, India \\
+lopamudm@srmist.edu.in}
+}
+
+\maketitle
+
+\begin{abstract}
+Wildfires pose a significant and increasing threat to ecosystems, infrastructure, and human safety due to climate change, prolonged dry conditions, and expanding human activity. While satellite-based systems enable reliable detection of active fires, they offer limited capability for forecasting future risk and confirming fire presence at ground level. This paper presents a dual-module wildfire monitoring framework consisting of satellite-based risk prediction and drone-based fire detection. Large-scale fire observations from the Visible Infrared Imaging Radiometer Suite (VIIRS) for the years 2023 and 2024, comprising approximately 43 million records, were used to develop a spatiotemporal machine learning model for short-term risk forecasting. A forward temporal labeling approach assigns risk labels to spatial grid cells based on fire occurrences within a seven-day future window, enabling supervised learning of fire likelihood. A time-aware data split was employed to prevent temporal leakage and ensure realistic evaluation. In parallel, a convolutional neural network (CNN) was trained on drone-captured imagery to classify scenes as fire or non-fire, enabling localized verification of fire presence. The satellite-based model provides large-scale early warning by identifying high-risk regions, while the drone-based model enables visual confirmation through image classification. Experimental results demonstrate that the satellite model achieves reliable short-term risk prediction, while the drone-based model attains high classification accuracy. Although the two modules operate independently, they serve complementary roles in a practical monitoring workflow. The proposed framework highlights the potential of combining satellite remote sensing with drone-based vision systems to enhance wildfire monitoring and support proactive disaster management.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Wildfire Risk Prediction, Remote Sensing, VIIRS, Spatial–Temporal Modeling, Machine Learning
+\end{IEEEkeywords}
+
+\section{INTRODUCTION}
+Wildfires have emerged as one of the most destructive natural hazards worldwide, causing severe ecological damage, economic losses, and threats to human life \cite{b1}. Increasing global temperatures, prolonged drought periods, and expanding human activities have contributed to a noticeable rise in fire frequency and intensity in many regions \cite{b13, b14}. Consequently, efficient monitoring, early warning, and rapid response mechanisms have become essential components of modern disaster management systems.
+
+Satellite remote sensing has substantially improved the ability to monitor large-scale fire activity. Sensors such as the Moderate Resolution Imaging Spectroradiometer (MODIS) \cite{b2} and the Visible Infrared Imaging Radiometer Suite (VIIRS) \cite{b3} provide continuous global coverage and near real-time detection of thermal anomalies associated with active fires. However, these systems primarily function as reactive tools, identifying fires only after ignition has occurred. Moreover, satellite observations alone may lack the spatial resolution or contextual information required to confirm fire presence at ground level, particularly in complex terrain or under cloud cover.
+
+Short-term wildfire risk prediction offers the potential to transition from reactive firefighting to proactive prevention \cite{b15}. Estimating the likelihood of fire occurrence in advance enables authorities to allocate resources efficiently, issue early warnings, and implement mitigation strategies in vulnerable areas \cite{b12}. At the same time, localized verification of suspected fire activity is equally important to reduce false alarms and support operational decision-making.
+
+To address these challenges, this paper proposes a dual-module wildfire monitoring framework consisting of satellite-based risk prediction and drone-based fire detection. In the first module, large-scale fire observations from the Visible Infrared Imaging Radiometer Suite (VIIRS) are used to train a machine learning model capable of predicting short-term fire risk across spatial grid cells. Historical detection records are transformed into a supervised learning dataset using a forward temporal labeling approach, in which fire occurrences within a seven-day future window determine the risk label for each location. A time-aware training strategy is employed to prevent data leakage and ensure realistic performance evaluation.
+
+In the second module, drone-captured imagery is analyzed using a convolutional neural network (CNN) to classify scenes as fire or non-fire. This module enables localized verification of fire presence through image-based analysis. The two modules operate independently but serve complementary roles in wildfire monitoring. The satellite-based model provides large-scale early warning by identifying high-risk regions, while the drone-based model supports visual confirmation at specific locations.
+
+The primary contributions of this work are summarized as follows: (1) a dual-module wildfire monitoring framework combining satellite-based risk prediction and drone-based fire detection; (2) a grid-based spatial modeling approach using large-scale VIIRS fire observations; (3) a forward temporal labeling strategy for short-term wildfire risk forecasting; (4) a time-aware validation methodology to ensure realistic and leakage-free model evaluation; and (5) a drone image classification module for localized verification of fire presence.
+
+\section{RELATED WORK}
+Wildfire monitoring has been extensively studied using remote sensing and data-driven approaches. Satellite-based systems such as MODIS and VIIRS provide global observations of thermal anomalies and enable near real-time detection of active fires \cite{b2, b3}. However, these systems are inherently reactive, as they detect fires only after ignition and may be affected by limitations such as cloud cover and sensor resolution.
+
+Several studies have explored wildfire risk and susceptibility modeling using environmental and meteorological factors, including temperature, humidity, vegetation indices, and terrain characteristics \cite{b4}. Traditional approaches such as logistic regression provide long-term risk assessment but often fail to capture short-term temporal dynamics. Recent machine learning methods, including Random Forest \cite{b6} and Gradient Boosting \cite{b7}, have demonstrated improved performance in modeling complex wildfire patterns \cite{b9, b10}. However, many existing studies rely on randomly shuffled datasets, leading to temporal leakage and unrealistic evaluation. Time-aware validation has been identified as essential for reliable real-world deployment \cite{b5}.
+
+In parallel, drone-based systems have been used for localized wildfire monitoring \cite{b16}. Drone platforms equipped with cameras enable high-resolution image acquisition, and convolutional neural networks (CNNs) have been effectively applied for fire and smoke detection \cite{b17}. While drone-based systems provide detailed visual information, they are limited in spatial coverage and require prior knowledge for deployment.
+
+Despite advances in both satellite-based prediction and drone-based detection, most approaches operate independently. Satellite models provide large-scale risk estimation, whereas drone-based systems offer localized verification. Limited work has explored practical frameworks that utilize both modalities in a complementary manner. To address this gap, the present study proposes a dual-module wildfire monitoring framework consisting of a satellite-based risk prediction module and a drone-based fire detection module. The satellite model identifies high-risk regions using forward temporal labeling and time-aware training, while the drone module performs localized verification through image-based classification. Although the modules operate independently, they provide complementary capabilities for improved wildfire monitoring.
+
+\sectionsection{DATASET DESCRIPTION}
+The proposed dual-module wildfire monitoring system utilizes two complementary datasets corresponding to the satellite-based risk prediction module and the drone-based fire detection module.
+
+\subsection{Satellite Fire Dataset}
+Large-scale fire detection data were obtained from the Fire Information for Resource Management System (FIRMS), which provides active fire observations derived from the Visible Infrared Imaging Radiometer Suite (VIIRS) sensor \cite{b3}. Global records from the years 2023 and 2024 were collected and consolidated, resulting in approximately 43 million observations after preprocessing and removal of duplicate entries.
+
+Each record includes geospatial coordinates (latitude and longitude), fire radiative power (FRP), brightness temperature, confidence score, satellite identifier, day/night indicator, and acquisition timestamp. These attributes describe both the physical characteristics of detected fire events and the temporal conditions under which they occur.
+
+To support predictive modeling, several temporal features were extracted from the acquisition date, including year, month, day, and day-of-year. A seasonal indicator was also introduced to capture broader climatic patterns. Since geographic coordinates are continuous variables, a grid-based spatial binning approach was applied. Latitude and longitude values were discretized into fixed-resolution cells, and each cell was assigned a unique grid identifier. This representation enables localized modeling of fire activity patterns while maintaining computational efficiency for large-scale data processing.
+
+\subsection{Drone Image Dataset}
+To enable localized fire verification, an image dataset of aerial scenes was used to train the drone-based detection module. The dataset consists of labeled images categorized into fire and non-fire classes, including scenes containing visible flames, smoke, or normal environmental conditions. Images were collected from publicly available sources and organized into training and testing subsets.
+
+Corrupted or unreadable files were removed during preprocessing to ensure data quality. All images were resized to a uniform resolution suitable for convolutional neural network input. Data loading pipelines were configured to handle potential inconsistencies and improve training stability. The resulting dataset provides diverse visual representations of fire scenarios under varying environmental conditions, illumination levels, and backgrounds.
+
+\subsection{Complementary Dataset Usage}
+The two datasets serve distinct but complementary roles within the proposed system. The satellite dataset enables large-scale short-term risk forecasting across spatial grid cells, while the drone imagery dataset supports localized verification of fire presence. Although the datasets are not directly combined, they contribute to different stages of wildfire monitoring. The satellite dataset supports prediction of high-risk regions, while the drone dataset enables visual confirmation through image-based classification. Together, they form a practical data foundation for a dual-module wildfire monitoring framework.
+
+\section{PROPOSED METHODOLOGY}
+The proposed system employs a dual-module framework consisting of a satellite-based wildfire risk prediction module and a drone-based fire detection module. The first module predicts short-term fire risk across spatial regions using historical satellite observations, while the second module performs localized fire detection through image-based classification. The two modules operate independently but serve complementary roles in wildfire monitoring.
+
+\subsection{Module I: Satellite-Based Risk Prediction}
+
+\subsubsection{Spatial Grid Formation}
+To model localized fire activity, continuous geographic coordinates were discretized into fixed-resolution spatial bins. Each bin corresponds to a geographic grid cell with a unique identifier. Let $(lat_i, lon_i)$ denote the coordinates of observation $i$. The grid mapping is defined as:
+\begin{equation}
+g_i = f(lat_i, lon_i) \label{eq:grid}
+\end{equation}
+where $f(\cdot)$ represents the spatial binning function determined by predefined latitude and longitude intervals. This representation allows aggregation of fire occurrences within localized regions and reduces spatial variability.
+
+\subsubsection{Feature Engineering}
+Temporal features were derived from the acquisition timestamp, including day-of-year (DOY), month, and seasonal indicators. A binary variable representing day or night observation was also included. The feature vector for grid $g$ at time $t$ is expressed as:
+\begin{equation}
+X_{g,t} = [DOY, season, is\_day, ...] \label{eq:features}
+\end{equation}
+These features capture temporal patterns associated with wildfire occurrence.
+
+\subsubsection{Forward Temporal Labeling}
+The objective is to predict the likelihood of fire occurrence within a future time horizon rather than detecting current events. For each grid cell $g$ at time $t$, the label is assigned based on whether at least one fire event occurs in the same grid during the next $k$ days, where $k=7$:
+\begin{equation}
+y_{g,t} = \begin{cases} 
+1, & \text{if fire occurs in next } k \text{ days} \\ 
+0, & \text{otherwise} 
+\end{cases} \label{eq:labeling}
+\end{equation}
+This formulation converts historical detection records into a supervised learning problem for short-term risk forecasting.
+
+\subsubsection{Time-Aware Model Training}
+To prevent information leakage, the dataset was split chronologically. Earlier observations were used for training and later observations for testing, simulating real-world deployment conditions. The predicted risk for grid $g$ at time $t$ is expressed as:
+\begin{equation}
+\hat{p}_{g,t} = P(y_{g,t} = 1 \mid X_{g,t}) \label{eq:prediction}
+\end{equation}
+Random Forest \cite{b6} was used due to its effectiveness in modeling non-linear spatial and temporal relationships.
+
+\subsection{Module II: Drone-Based Fire Detection}
+The drone-based module performs localized fire detection using aerial imagery. A convolutional neural network (CNN) \cite{b17} was employed to classify images as fire or non-fire. Let $I_j$ denote an input image captured by the drone. The CNN learns a mapping function:
+\begin{equation}
+\hat{y}_j = h(I_j) \label{eq:cnn_mapping}
+\end{equation}
+where $\hat{y}_j \in \{0, 1\}$ represents the predicted class label. 
+
+The network consists of convolutional layers for feature extraction followed by fully connected layers for classification. A sigmoid activation function is applied at the output layer to estimate the probability of fire presence:
+\begin{equation}
+P(fire \mid I_j) = \sigma(z_j) \label{eq:cnn_prob}
+\end{equation}
+where $\sigma(\cdot)$ denotes the sigmoid function and $z_j$ is the network output before activation.
+
+\subsection{Complementary Operational Workflow}
+The two modules are designed to operate independently while supporting a complementary wildfire monitoring process. The satellite-based model provides large-scale short-term risk prediction, enabling identification of regions with elevated fire likelihood. The drone-based model performs localized verification through image classification. 
+
+In a practical deployment scenario, the satellite model can be used to identify high-risk regions, which can guide targeted drone deployment. The drone module then provides visual confirmation of fire presence. This approach combines large-scale predictive capability with localized assessment without requiring direct integration between the modules.
+
+\subsection{Overall Workflow}
+The proposed system follows a dual-module workflow consisting of a satellite-based risk prediction module and a drone-based fire detection module. These modules operate independently but are designed to support a complementary wildfire monitoring process. 
+
+The workflow begins with the collection of raw fire detection data from the VIIRS satellite. The data undergo preprocessing, including cleaning, merging, and removal of duplicate entries. Relevant temporal features such as day-of-year and seasonal indicators are extracted, and geographic coordinates are discretized into spatial grid cells through a binning process. Next, forward temporal labeling is applied to assign risk labels based on the occurrence of fire events within a seven-day future window. The processed dataset is then divided using a time-aware training and testing strategy to prevent temporal leakage. A Random Forest model is trained on this dataset to estimate the probability of wildfire occurrence for each spatial grid cell. The satellite-based module produces risk scores that indicate regions with elevated likelihood of fire occurrence. These high-risk regions can then be used to guide the deployment of drones for further inspection. 
+
+In the second module, drones capture aerial imagery from selected locations. The captured images are processed using a convolutional neural network (CNN), which classifies each image as fire or non-fire based on learned visual features such as flame patterns and smoke characteristics. Although the two modules are not directly integrated, they operate in a complementary manner. The satellite module provides large-scale early warning through risk prediction, while the drone module offers localized verification through image-based detection. This dual-module workflow enhances situational awareness and supports more informed decision-making in wildfire monitoring applications.
+
+\section{EXPERIMENTAL SETUP}
+
+\subsection{Data Preparation and Validation}
+The evaluation was conducted independently for both modules. For the satellite module, a representative subset of the VIIRS fire detection records (2023--2024) was sampled, with categorical attributes numerically encoded. A time-aware data split ($T_{train} < T_{test}$) was employed to prevent temporal leakage and ensure realistic validation. For the drone module, an aerial image dataset was curated, resized to a uniform resolution, and partitioned into training and validation subsets while preserving class balance.
+
+\subsection{Model Configuration and Metrics}
+For satellite risk prediction, multiple models including Logistic Regression, Gradient Boosting, and Random Forest \cite{b6, b7} were evaluated. Random Forest was selected as the final model due to its robustness and superior performance in modeling complex spatial-temporal patterns. Its predictive capability was measured using the Receiver Operating Characteristic Area Under the Curve (ROC-AUC).
+
+For drone-based fire detection, a Convolutional Neural Network (CNN) was trained to classify images into fire or non-fire categories. The network utilized binary cross-entropy loss and mini-batch optimization. Its performance was assessed using classification accuracy, precision, recall, and confusion matrix analysis.
+
+\section{RESULTS AND DISCUSSION}
+
+\subsection{Satellite Risk Prediction Performance}
+The satellite-based model predicts the probability of wildfire occurrence within a seven-day future window for each spatial grid cell. The Receiver Operating Characteristic (ROC) curve is shown in Fig. 1. The curve consistently lies above the diagonal reference line, indicating performance better than random classification.
+
+The ROC-AUC value of approximately 0.81 indicates good predictive capability. This is expected due to the inherent uncertainty and complexity of wildfire occurrence patterns. The use of time-aware validation ensures that the evaluation results are realistic and free from temporal leakage. A comparison of the evaluated machine learning models is presented in Table \ref{tab1}, demonstrating that Random Forest outperforms the baseline Logistic Regression and Gradient Boosting approaches.
+
+\begin{table}[htbp]
+\caption{Performance Comparison of Evaluated Machine Learning Models for Satellite Risk Prediction}
+\begin{center}
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Model Algorithm} & \textbf{ROC-AUC Score} \\
+\hline
+Logistic Regression & 0.73 \\
+\hline
+Gradient Boosting & 0.78 \\
+\hline
+Random Forest & \textbf{0.81} \\
+\hline
+\end{tabular}
+\label{tab1}
+\end{center}
+\end{table}
+
+\subsection{ROC Curve Analysis}
+ROC curve analysis provides a threshold-independent evaluation of the model's ability to distinguish between future fire and non-fire instances. As shown in Fig. 1, the model maintains a stable trade-off between true positive rate and false positive rate across varying thresholds. This behavior indicates that the model effectively captures spatial and temporal fire patterns, making it suitable for identifying high-risk regions for proactive monitoring.
+
+\subsection{Drone-Based Fire Detection Performance}
+The drone-based detection module was evaluated using aerial images classified into fire and non-fire categories. The training behavior of the convolutional neural network is illustrated in Fig. 2, which shows model accuracy across training epochs.
+
+The accuracy curve demonstrates steady improvement during training and convergence at a high accuracy level. The model achieves an accuracy of approximately 98\%, confirming its strong capability in detecting fire from aerial imagery.
+
+% Placeholder for figures (Users can add appropriate \includegraphics{} inside)
+\begin{figure}[htbp]
+\centerline{\textit{[Insert Fig. 1: ROC curve of the satellite-based model]}}
+\caption{ROC curve of the satellite-based model for seven-day wildfire risk prediction.}
+\label{fig1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\textit{[Insert Fig. 2: Training accuracy curve of the CNN model]}}
+\caption{Training accuracy curve of the CNN model for drone-based fire detection.}
+\label{fig2}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\textit{[Insert Fig. 3: Confusion matrix of the CNN model]}}
+\caption{Confusion matrix of the CNN model for drone-based fire detection.}
+\label{fig3}
+\end{figure}
+
+\subsection{Confusion Matrix Analysis for Drone Detection}
+The confusion matrix for the drone-based model is presented in Fig. 3. The results indicate high true positive and true negative rates, demonstrating reliable classification performance. In wildfire monitoring applications, minimizing false negatives is critical, as missed fire detections may lead to delayed response. At the same time, controlling false positives helps avoid unnecessary alerts and resource allocation. The satellite model is evaluated using ROC-AUC due to its probabilistic output, whereas confusion matrix analysis is applied to the drone-based model for detailed classification assessment.
+
+\subsection{Complementary System Analysis}
+The proposed system consists of two independent modules designed to address different stages of wildfire monitoring. The satellite-based model provides large-scale short-term risk prediction, enabling identification of high-risk regions, while the drone-based module performs localized fire detection using aerial imagery. Although the modules are not directly integrated, they serve complementary roles in a practical monitoring workflow. 
+
+The satellite model can guide drone deployment by identifying high-risk areas, while the drone model provides visual confirmation of fire presence. This dual-module design enhances flexibility and scalability, allowing independent operation of each component based on available resources. Overall, the system demonstrates a practical and effective approach to improving wildfire monitoring and decision-making.
+
+\section{CONCLUSION AND FUTURE WORK}
+This study presented a dual-module framework for wildfire monitoring that combines satellite-based risk prediction with drone-based fire detection. The satellite module leverages large-scale observations from the Visible Infrared Imaging Radiometer Suite (VIIRS) to estimate the probability of wildfire occurrence within a seven-day future window using a spatiotemporal machine learning approach. By transforming historical fire detection data into a supervised learning problem through forward temporal labeling and employing time-aware validation, the model provides realistic short-term risk forecasts at the grid level. 
+
+In addition to risk prediction, a drone-based fire detection module was developed using a convolutional neural network (CNN) to classify aerial images as fire or non-fire. The model demonstrated high classification accuracy, indicating its effectiveness in identifying visible fire patterns such as flames and smoke under varying conditions. 
+
+The results show that the two modules address complementary aspects of wildfire monitoring. The satellite-based model provides large-scale early warning by identifying high-risk regions, while the drone-based model enables localized verification through image analysis. Although the modules operate independently, their combined use offers a practical workflow that supports both proactive risk assessment and on-ground confirmation. Overall, the proposed system demonstrates how satellite remote sensing and drone-based vision systems can be used together to enhance wildfire monitoring and decision-making processes. The framework is scalable, flexible, and suitable for real-world deployment scenarios.
+
+Future work may focus on incorporating additional environmental and meteorological variables such as temperature, humidity, wind speed, and vegetation indices to improve the predictive performance of the satellite module \cite{b4, b11}. The inclusion of real-time weather data and climate forecasts may enable longer prediction horizons. Further research may also explore advanced deep learning architectures and spatiotemporal models for improved prediction accuracy \cite{b8, b17}. Additionally, automated drone deployment based on predicted risk represents a promising direction for enhancing operational efficiency \cite{b16}. The development of a real-time decision-support system or dashboard for wildfire monitoring could further improve practical applicability.
+
+\begin{thebibliography}{00}
+\bibitem{b1} D. M. J. S. Bowman \textit{et al.}, ``Fire in the Earth system,'' \textit{Science}, vol. 324, no. 5926, pp. 481--484, 2009.
+\bibitem{b2} L. Giglio \textit{et al.}, ``The collection 6 MODIS active fire detection algorithm,'' \textit{Remote Sensing of Environment}, vol. 178, pp. 31--41, 2016.
+\bibitem{b3} W. Schroeder \textit{et al.}, ``The VIIRS active fire detection data product,'' \textit{Remote Sensing of Environment}, vol. 143, pp. 85--96, 2014.
+\bibitem{b4} E. Chuvieco \textit{et al.}, ``Integration of ecological and socio-economic factors to assess wildfire vulnerability,'' \textit{Global Ecology and Biogeography}, 2014.
+\bibitem{b5} P. Jain \textit{et al.}, ``A review of machine learning applications in wildfire science,'' \textit{Environmental Reviews}, 2020.
+\bibitem{b6} L. Breiman, ``Random forests,'' \textit{Machine Learning}, 2001.
+\bibitem{b7} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \textit{Proc. SIGKDD}, 2016.
+\bibitem{b8} Z. Li \textit{et al.}, ``Spatiotemporal modeling for wildfire prediction,'' \textit{Remote Sensing}, 2019.
+\bibitem{b9} W. Xu \textit{et al.}, ``Wildfire prediction using machine learning,'' \textit{Sustainability}, 2020.
+\bibitem{b10} B. Yu \textit{et al.}, ``Wildfire risk assessment using ensemble learning,'' \textit{IEEE Access}, 2021.
+\bibitem{b11} Z. Wang \textit{et al.}, ``Forest fire risk prediction using meteorological data,'' \textit{IEEE Access}, 2020.
+\bibitem{b12} J. Pereira \textit{et al.}, ``Assessment of fire danger models,'' \textit{NHESS}, 2018.
+\bibitem{b13} M. Turco \textit{et al.}, ``Exacerbated fires due to climate change,'' \textit{Nature Communications}, 2018.
+\bibitem{b14} J. Abatzoglou and A. Williams, ``Impact of climate change on wildfire,'' \textit{PNAS}, 2016.
+\bibitem{b15} G. M. Jones \textit{et al.}, ``Forecasting wildfire probability,'' \textit{IJWF}, 2019.
+\bibitem{b16} L. Merino \textit{et al.}, ``An unmanned aircraft system for forest fire monitoring,'' \textit{JIRS}, 2012.
+\bibitem{b17} F. Yuan \textit{et al.}, ``Deep learning for fire detection in videos,'' \textit{IEEE Access}, 2019.
+\end{thebibliography}
+
+\end{document}

@@ -34,9 +34,12 @@ for images, labels in test_ds:
     y_pred.extend(preds.flatten())
 
 cm = confusion_matrix(y_true, y_pred)
+print("CONFUSION MATRIX:")
+print(cm)
 
 disp = ConfusionMatrixDisplay(cm)
 disp.plot(cmap="Greens")
 
 plt.title("Drone CNN Confusion Matrix")
-plt.show()
+plt.savefig("models/confusion_matrix.png")
+print("Saved matrix to models/confusion_matrix.png")

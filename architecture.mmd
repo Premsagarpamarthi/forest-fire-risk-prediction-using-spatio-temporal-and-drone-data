@@ -1,0 +1,16 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+graph TD
+    subgraph Satellite [ Satellite Module ]
+        A[VIIRS Data] --> B[Feature Eng & Labeling]
+        B --> C[Random Forest Model]
+        C --> D[Short-Term Risk Map]
+    end
+
+    D -- Guides --> Drone
+
+    subgraph Drone [ Drone Module ]
+        E[Aerial Drone Image] --> F[CNN Classifier]
+        F --> G{Active Fire?}
+        G -- Yes --> H[Visual Confirmation]
+        G -- No --> I[No Fire]
+    end
